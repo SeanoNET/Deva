@@ -67,11 +67,17 @@ export function ChatInterface({ userId }: { userId: Id<'users'> }) {
         });
       }
 
-      // Process with AI (this will be implemented next)
+      // Build conversational context for the AI
+      const contextMessages = (conversation?.messages || []).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+      // Process with AI, including chat history for better continuity
       const response = await fetch('/api/process', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage }),
+        body: JSON.stringify({ message: userMessage, context: contextMessages }),
       });
 
       const data = await response.json();

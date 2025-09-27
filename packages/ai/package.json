@@ -12,9 +12,8 @@
   },
   "dependencies": {
     "@anthropic-ai/claude-code": "^1.0.102",
-    "@anthropic-ai/sdk": "^0.61.0",
-    "@deva/types": "workspace:*",
-    "claude-code-sdk": "^0.1.0"
+    "@deva/linear": "workspace:^",
+    "@deva/types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -5,7 +5,12 @@ import type { Message } from '@deva/types';
 
 export async function POST(request: NextRequest) {
   try {
-    const { message, context } = await request.json() as { message: string; context?: Message[] };
+    const { message, context, agentType, selectedNodes } = await request.json() as { 
+      message: string; 
+      context?: Message[] | 'workspace';
+      agentType?: string;
+      selectedNodes?: any[];
+    };
     
     // Get Linear token from session
     const { getSession } = await import('@/lib/session');
@@ -23,7 +28,42 @@ export async function POST(request: NextRequest) {
     // Initialize AI engine
     const ai = new AIEngine();
     
-    // Process the input with context if available
+    // Handle workspace context (natural language processing)
+    if (context === 'workspace') {
+      const result = await ai.processNaturalLanguageForWorkspace(message, {
+        agentType,
+        selectedNodes,
+        linearToken
+      });
+      
+      return NextResponse.json({
+        issues: result.issues,
+        suggestions: result.suggestions,
+        agentResponse: result.agentResponse,
+        confidence: result.confidence,
+        relationships: result.relationships,
+        templates: result.suggestedTemplates,
+        provider: result.provider,
+      });
+    }
+
+    // Handle agent-specific analysis
+    if (agentType && selectedNodes) {
+      const result = await ai.processAgentAnalysis(agentType, message, selectedNodes, {
+        linearToken
+      });
+      
+      return NextResponse.json({
+        analysis: result.analysis,
+        suggestions: result.suggestions,
+        recommendations: result.recommendations,
+        newIssues: result.newIssues,
+        relationships: result.relationships,
+        confidence: result.confidence,
+      });
+    }
+    
+    // Legacy chat processing
     const result = await ai.processInput(message, context);
     
     // Generate response based on pattern and confidence
